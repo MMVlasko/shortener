@@ -95,7 +95,7 @@ class CreateLinkAPIView(APIView):
             return Response(response_data, status=status_code)
 
         return Response(
-            {'error': serializer.errors[0]},
+            {'error': serializer.errors['original'][0]},
             status=status.HTTP_400_BAD_REQUEST
         )
 
@@ -181,7 +181,7 @@ class UpdateLinkAPIView(APIView):
                 return Response(response_serializer.data, status=status.HTTP_200_OK)
 
             return Response(
-                {'error': serializer.errors[0]},
+                {'error': serializer.errors['original'][0]},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -400,6 +400,28 @@ class GetVisitsByLinkAPIView(APIView):
 
             return paginator.get_paginated_response(serializer.data)
 
+        except Link.DoesNotExist:
+            return Response(
+                {'error': f'Короткая ссылка "{short}" не найдена'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+
+class GetLinkAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={
+            200: LinkSerializer,
+            401: ErrorSerializer
+        },
+        description='Получение информации о данной ссылке'
+    )
+    def get(self, request, short):
+        try:
+            link = Link.objects.get(short=short)
+
+            return Response(LinkSerializer(link).data)
         except Link.DoesNotExist:
             return Response(
                 {'error': f'Короткая ссылка "{short}" не найдена'},

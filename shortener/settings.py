@@ -15,6 +15,8 @@ CSRF_TRUSTED_ORIGINS = [
     'http://localhost:8080',
     'http://127.0.0.1:8080',
     'http://0.0.0.0:8080',
+    'http://localhost:8081',
+    'http://127.0.0.1:8081',
 ]
 
 INSTALLED_APPS = [
@@ -40,6 +42,13 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware'
+]
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:8081",  # ваш фронтенд
+    "http://127.0.0.1:8081",
+    "http://localhost:8080",  # swagger
+    "http://127.0.0.1:8080",
 ]
 
 ROOT_URLCONF = 'shortener.urls'
@@ -88,7 +97,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'  # или cache, file, cookie
